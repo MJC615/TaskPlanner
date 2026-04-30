@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 四象限任务规划板</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+            color: #0f172a;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        }
+        h1 { margin: 0 0 8px; font-size: 1.4rem; }
+        .sub { margin: 0 0 18px; color: #64748b; font-size: 0.92rem; }
+        .field { margin-bottom: 12px; }
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .field input {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+        }
+        .field input:focus { outline: none; border-color: #4f46e5; }
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background: #4f46e5;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        button:hover { background: #4338ca; }
+        .helper {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        .helper a { color: #4f46e5; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>账号注册</h1>
+    <p class="sub">创建后可直接登录使用</p>
+    <form id="registerForm">
+        <div class="field">
+            <label for="username">用户名（至少 3 位）</label>
+            <input id="username" type="text" required>
+        </div>
+        <div class="field">
+            <label for="password">密码（至少 3 位）</label>
+            <input id="password" type="password" required>
+        </div>
+        <button type="submit">注册</button>
+    </form>
+    <p class="helper">已有账号？<a href="/login.html">去登录</a></p>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:3000/api";
+
+    async function apiRequest(path, options) {
+        const res = await fetch(`${API_BASE}${path}`, {
+            headers: { "Content-Type": "application/json" },
+            ...options
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "请求失败");
+        return data;
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+        try {
+            await apiRequest("/auth/register", {
+                method: "POST",
+                body: JSON.stringify({ username, password })
+            });
+            alert("注册成功，请登录");
+            location.href = "/login.html";
+        } catch (err) {
+            alert(err.message);
+        }
+    });
+</script>
+</body>
+</html>

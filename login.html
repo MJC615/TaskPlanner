@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 四象限任务规划板</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        :root {
+            --bg: #eef3ff;
+            --card: rgba(255, 255, 255, 0.9);
+            --text: #0f172a;
+            --muted: #64748b;
+            --line: #dbe3f5;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-text: #b91c1c;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                linear-gradient(rgba(15, 23, 42, 0.32), rgba(15, 23, 42, 0.32)),
+                url("https://images.unsplash.com/photo-1577412647305-991150c7d163?auto=format&fit=crop&w=1920&q=80") center / cover no-repeat,
+                radial-gradient(circle at 10% 10%, rgba(79, 70, 229, 0.2), transparent 36%),
+                radial-gradient(circle at 90% 0%, rgba(14, 165, 233, 0.18), transparent 32%),
+                linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+            color: var(--text);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        body::before,
+        body::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(2px);
+        }
+        body::before {
+            width: 360px;
+            height: 360px;
+            right: -120px;
+            bottom: -120px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, rgba(59, 130, 246, 0) 70%);
+        }
+        body::after {
+            width: 300px;
+            height: 300px;
+            left: -90px;
+            top: -80px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.20) 0%, rgba(99, 102, 241, 0) 70%);
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 22px;
+            padding: 26px 24px 22px;
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
+            position: relative;
+            z-index: 1;
+        }
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+            margin-bottom: 10px;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.45rem; letter-spacing: 0.2px; }
+        .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+        .field { margin-bottom: 14px; }
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .field input {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 0.95rem;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            padding: 11px 14px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.12s;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        button:hover { background: var(--primary-hover); }
+        .helper {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        .helper a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .tip {
+            margin-top: 14px;
+            border-radius: 10px;
+            padding: 10px 11px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.82rem;
+            border: 1px solid var(--line);
+        }
+        .message {
+            margin-top: 10px;
+            border-radius: 10px;
+            padding: 10px 11px;
+            font-size: 0.84rem;
+            display: none;
+        }
+        .message.error {
+            display: block;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid #fecaca;
+        }
+        .message.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo">QP</div>
+    <h1>账号登录</h1>
+    <p class="sub">登录后进入任务规划主页，任务数据将与当前账号绑定。</p>
+    <form id="loginForm">
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" type="text" required>
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password" required>
+        </div>
+        <button type="submit">登录</button>
+    </form>
+    <div id="messageBox" class="message"></div>
+    <p class="helper">还没有账号？<a href="/register.html">去注册</a></p>
+    <div class="tip">默认账号：admin / 123</div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:3000/api";
+
+    async function apiRequest(path, options) {
+        const res = await fetch(`${API_BASE}${path}`, {
+            headers: { "Content-Type": "application/json" },
+            ...options
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "请求失败");
+        return data;
+    }
+
+    async function checkLoggedIn() {
+        const token = localStorage.getItem("auth_token");
+        if (!token) return;
+        try {
+            await apiRequest("/auth/me", {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            location.href = "/task_planner.html";
+        } catch (err) {
+            localStorage.removeItem("auth_token");
+            localStorage.removeItem("auth_user");
+        }
+    }
+
+    function showMessage(text, type) {
+        const messageBox = document.getElementById("messageBox");
+        if (!text) {
+            messageBox.textContent = "";
+            messageBox.className = "message";
+            return;
+        }
+        messageBox.textContent = text;
+        messageBox.className = `message ${type}`;
+    }
+
+    function setLoading(loading) {
+        const submitBtn = document.querySelector("#loginForm button[type='submit']");
+        submitBtn.disabled = loading;
+        submitBtn.textContent = loading ? "登录中..." : "登录";
+        submitBtn.style.opacity = loading ? "0.85" : "1";
+        submitBtn.style.cursor = loading ? "not-allowed" : "pointer";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+        try {
+            showMessage("", "info");
+            setLoading(true);
+            const data = await apiRequest("/auth/login", {
+                method: "POST",
+                body: JSON.stringify({ username, password })
+            });
+            localStorage.setItem("auth_token", data.token);
+            localStorage.setItem("auth_user", JSON.stringify(data.user));
+            showMessage("登录成功，正在进入主页...", "success");
+            location.href = "/task_planner.html";
+        } catch (err) {
+            showMessage(err.message, "error");
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    checkLoggedIn();
+</script>
+</body>
+</html>
